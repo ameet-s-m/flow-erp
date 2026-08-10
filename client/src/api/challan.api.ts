@@ -50,6 +50,7 @@ export const challanApi = {
 
   getPdfUrl: (id: string): string => {
     const baseURL = import.meta.env.VITE_API_URL || '/api';
-    return `${baseURL}/challans/${id}/pdf`;
+    const token = localStorage.getItem('flowerp_token');
+    return `${baseURL}/challans/${id}/pdf${token ? `?token=${encodeURIComponent(token)}` : ''}`;
   },
 };

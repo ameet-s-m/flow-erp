@@ -7,14 +7,17 @@ import { prisma } from '../config/database.js';
 
 export const authenticate = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
   try {
+    let token: string | undefined;
+
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return ApiResponse.error(res, 'Authentication token missing or invalid', 401);
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1];
+    } else if (req.query.token && typeof req.query.token === 'string') {
+      token = req.query.token;
     }
 
-    const token = authHeader.split(' ')[1];
     if (!token) {
-      return ApiResponse.error(res, 'Authentication token missing', 401);
+      return ApiResponse.error(res, 'Authentication token missing or invalid', 401);
     }
 
     const decoded = jwt.verify(token, env.JWT_SECRET) as JwtUserPayload;

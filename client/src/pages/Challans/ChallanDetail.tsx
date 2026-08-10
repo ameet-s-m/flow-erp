@@ -93,10 +93,14 @@ export const ChallanDetail: React.FC = () => {
     }
   };
 
-  const handleDownloadServerPdf = () => {
+  const handleDownloadServerPdf = async () => {
     if (!challan) return;
-    const url = challanApi.getPdfUrl(challan.id);
-    window.open(url, '_blank');
+    try {
+      const url = challanApi.getPdfUrl(challan.id);
+      window.open(url, '_blank');
+    } catch (err: any) {
+      error('Failed to open PDF delivery document');
+    }
   };
 
   if (isLoading) {
