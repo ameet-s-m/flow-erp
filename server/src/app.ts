@@ -29,6 +29,25 @@ if (env.NODE_ENV !== 'production') {
   });
 }
 
+// Root API Welcome / Info endpoint
+app.get('/', (req, res) => {
+  res.status(200).json({
+    name: 'FlowERP Backend REST API',
+    version: '1.0.0',
+    status: 'online',
+    frontendUrl: env.FRONTEND_URL || 'http://localhost:5173',
+    healthCheck: '/health',
+    apiDocumentation: {
+      auth: '/api/auth/login',
+      customers: '/api/customers',
+      products: '/api/products',
+      inventory: '/api/inventory/movements',
+      challans: '/api/challans',
+      dashboard: '/api/dashboard/metrics',
+    },
+  });
+});
+
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.status(200).json({
