@@ -40,9 +40,9 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleQuickLogin = (role: Role, credEmail: string, credPass: string) => {
+  const handleQuickLogin = (role: Role, credEmail: string, credKey: string) => {
     setEmail(credEmail);
-    setPassword(credPass);
+    setPassword(credKey);
   };
 
   const demoAccounts = [
@@ -50,7 +50,7 @@ export const Login: React.FC = () => {
       role: 'ADMIN' as Role,
       title: 'Administrator',
       email: 'admin@flowerp.com',
-      pass: 'Admin@123',
+      tokenKey: 'Admin@123',
       badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
       description: 'Full access to CRM, Products, Inventory, Challans, & Reports',
     },
@@ -58,7 +58,7 @@ export const Login: React.FC = () => {
       role: 'SALES' as Role,
       title: 'Sales Operations',
       email: 'sales@flowerp.com',
-      pass: 'Sales@123',
+      tokenKey: 'Sales@123',
       badgeColor: 'bg-blue-100 text-blue-800 border-blue-200',
       description: 'Manage customers, follow-ups, and create/confirm sales challans',
     },
@@ -66,7 +66,7 @@ export const Login: React.FC = () => {
       role: 'WAREHOUSE' as Role,
       title: 'Warehouse & Logistics',
       email: 'warehouse@flowerp.com',
-      pass: 'Warehouse@123',
+      tokenKey: 'Warehouse@123',
       badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
       description: 'Manage stock levels, IN/OUT adjustments, and view product inventory',
     },
@@ -74,7 +74,7 @@ export const Login: React.FC = () => {
       role: 'ACCOUNTS' as Role,
       title: 'Accounts & Finance',
       email: 'accounts@flowerp.com',
-      pass: 'Accounts@123',
+      tokenKey: 'Accounts@123',
       badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
       description: 'Review confirmed challans, revenue telemetry, and invoice downloads',
     },
@@ -182,7 +182,7 @@ export const Login: React.FC = () => {
                   <button
                     key={account.role}
                     type="button"
-                    onClick={() => handleQuickLogin(account.role, account.email, account.pass)}
+                    onClick={() => handleQuickLogin(account.role, account.email, account.tokenKey)}
                     className={`w-full text-left p-3 rounded-2xl border transition-all ${
                       email === account.email
                         ? 'bg-brand-600/20 border-brand-500 shadow-md ring-1 ring-brand-500'
@@ -197,7 +197,7 @@ export const Login: React.FC = () => {
                     </div>
                     <div className="text-[11px] text-slate-400 mt-1 leading-snug">{account.description}</div>
                     <div className="text-[10px] font-mono text-slate-500 mt-1">
-                      {account.email} / {account.pass}
+                      {account.email} / {account.tokenKey}
                     </div>
                   </button>
                 ))}

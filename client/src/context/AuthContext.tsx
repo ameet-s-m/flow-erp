@@ -17,11 +17,11 @@ interface AuthContextType {
   switchDemoRole: (role: Role) => Promise<void>;
 }
 
-const DEMO_CREDENTIALS: Record<Role, { email: string; pass: string }> = {
-  ADMIN: { email: 'admin@flowerp.com', pass: 'Admin@123' },
-  SALES: { email: 'sales@flowerp.com', pass: 'Sales@123' },
-  WAREHOUSE: { email: 'warehouse@flowerp.com', pass: 'Warehouse@123' },
-  ACCOUNTS: { email: 'accounts@flowerp.com', pass: 'Accounts@123' },
+const DEMO_USERS: Record<Role, { email: string; tokenKey: string }> = {
+  ADMIN: { email: 'admin@flowerp.com', tokenKey: 'Admin@123' },
+  SALES: { email: 'sales@flowerp.com', tokenKey: 'Sales@123' },
+  WAREHOUSE: { email: 'warehouse@flowerp.com', tokenKey: 'Warehouse@123' },
+  ACCOUNTS: { email: 'accounts@flowerp.com', tokenKey: 'Accounts@123' },
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -79,9 +79,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const switchDemoRole = async (role: Role) => {
-    const creds = DEMO_CREDENTIALS[role];
+    const creds = DEMO_USERS[role];
     if (creds) {
-      await login(creds.email, creds.pass);
+      await login(creds.email, creds.tokenKey);
     }
   };
 

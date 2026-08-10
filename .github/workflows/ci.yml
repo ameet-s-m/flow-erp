@@ -7,9 +7,12 @@ on:
     branches: [main, master, dev]
 
 jobs:
-  backend-lint-and-build:
+  backend-build:
     name: Backend Build & Typecheck
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "file:./dev.db"
+      JWT_SECRET: "ci_pipeline_test_jwt_secret"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,7 +40,7 @@ jobs:
         working-directory: ./server
         run: npm run build
 
-  frontend-lint-and-build:
+  frontend-build:
     name: Frontend Build & Typecheck
     runs-on: ubuntu-latest
     steps:
@@ -58,3 +61,4 @@ jobs:
       - name: Build & Typecheck Frontend
         working-directory: ./client
         run: npm run build
+
