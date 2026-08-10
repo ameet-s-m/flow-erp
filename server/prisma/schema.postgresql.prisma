@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SALES
+  WAREHOUSE
+  ACCOUNTS
+}
+
+enum CustomerType {
+  RETAIL
+  WHOLESALE
+  DISTRIBUTOR
+}
+
+enum CustomerStatus {
+  LEAD
+  ACTIVE
+  INACTIVE
+}
+
+enum MovementType {
+  IN
+  OUT
+}
+
+enum ReferenceType {
+  MANUAL_ADJUSTMENT
+  CHALLAN_CONFIRMATION
+  CHALLAN_CANCELLATION
+  RESTOCK
+  RETURN
+}
+
+enum ChallanStatus {
+  DRAFT
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String              @id @default(uuid())
+  name         String
+  email        String              @unique
+  passwordHash String
+  role         Role                @default(SALES)
+  isActive     Boolean             @default(true)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  followUps    CustomerFollowUp[]
+  movements    InventoryMovement[]
+  challans     Challan[]
+
+  @@map("users")
+}
+
+model Customer {
+  id           String              @id @default(uuid())
+  name         String
+  businessName String
+  email        String?
+  phone        String
+  gstNumber    String?
+  customerType CustomerType        @default(WHOLESALE)
+  address      String
+  status       CustomerStatus      @default(ACTIVE)
+  followUpDate DateTime?
+  notes        String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  followUps    CustomerFollowUp[]
+  challans     Challan[]
+
+  @@index([name])
+  @@index([businessName])
+  @@index([phone])
+  @@map("customers")
+}
+
+model CustomerFollowUp {
+  id               String    @id @default(uuid())
+  customerId       String
+  customer         Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  notes            String
+  nextFollowUpDate DateTime?
+  status           String?   @default("COMPLETED")
+  createdById      String
+  createdBy        User      @relation(fields: [createdById], references: [id])
+  createdAt        DateTime  @default(now())
+
+  @@index([customerId])
+  @@map("customer_followups")
+}
+
+model Product {
+  id            String              @id @default(uuid())
+  name          String
+  sku           String              @unique
+  category      String
+  unitPrice     Float
+  currentStock  Int                 @default(0)
+  minStockAlert Int                 @default(10)
+  location      String              @default("Main Warehouse")
+  isActive      Boolean             @default(true)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  movements     InventoryMovement[]
+  challanItems  ChallanItem[]
+
+  @@index([sku])
+  @@index([name])
+  @@index([category])
+  @@map("products")
+}
+
+model InventoryMovement {
+  id            String        @id @default(uuid())
+  productId     String
+  product       Product       @relation(fields: [productId], references: [id])
+  type          MovementType
+  quantity      Int
+  reason        String
+  referenceType ReferenceType @default(MANUAL_ADJUSTMENT)
+  referenceId   String?
+  createdById   String
+  createdBy     User          @relation(fields: [createdById], references: [id])
+  createdAt     DateTime      @default(now())
+
+  @@index([productId])
+  @@index([createdAt])
+  @@map("inventory_movements")
+}
+
+model Challan {
+  id            String        @id @default(uuid())
+  challanNumber String        @unique
+  customerId    String
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  status        ChallanStatus @default(DRAFT)
+  totalQuantity Int           @default(0)
+  subTotal      Float         @default(0)
+  taxRate       Float         @default(18.0)
+  taxAmount     Float         @default(0)
+  grandTotal    Float         @default(0)
+  notes         String?
+  createdById   String
+  createdBy     User          @relation(fields: [createdById], references: [id])
+  confirmedAt   DateTime?
+  cancelledAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  items         ChallanItem[]
+
+  @@index([challanNumber])
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("challans")
+}
+
+model ChallanItem {
+  id                  String   @id @default(uuid())
+  challanId           String
+  challan             Challan  @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  productId           String
+  product             Product  @relation(fields: [productId], references: [id])
+  
+  // Historical snapshot fields
+  productNameSnapshot String
+  skuSnapshot         String
+  unitPriceSnapshot   Float
+  
+  quantity            Int
+  lineTotal           Float
+  createdAt           DateTime @default(now())
+
+  @@index([challanId])
+  @@map("challan_items")
+}

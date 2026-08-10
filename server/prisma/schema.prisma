@@ -3,46 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
-}
-
-enum Role {
-  ADMIN
-  SALES
-  WAREHOUSE
-  ACCOUNTS
-}
-
-enum CustomerType {
-  RETAIL
-  WHOLESALE
-  DISTRIBUTOR
-}
-
-enum CustomerStatus {
-  LEAD
-  ACTIVE
-  INACTIVE
-}
-
-enum MovementType {
-  IN
-  OUT
-}
-
-enum ReferenceType {
-  MANUAL_ADJUSTMENT
-  CHALLAN_CONFIRMATION
-  CHALLAN_CANCELLATION
-  RESTOCK
-  RETURN
-}
-
-enum ChallanStatus {
-  DRAFT
-  CONFIRMED
-  CANCELLED
 }
 
 model User {
@@ -50,7 +12,7 @@ model User {
   name         String
   email        String              @unique
   passwordHash String
-  role         Role                @default(SALES)
+  role         String              @default("SALES") // ADMIN | SALES | WAREHOUSE | ACCOUNTS
   isActive     Boolean             @default(true)
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
@@ -69,9 +31,9 @@ model Customer {
   email        String?
   phone        String
   gstNumber    String?
-  customerType CustomerType        @default(WHOLESALE)
+  customerType String              @default("WHOLESALE") // RETAIL | WHOLESALE | DISTRIBUTOR
   address      String
-  status       CustomerStatus      @default(ACTIVE)
+  status       String              @default("ACTIVE")    // LEAD | ACTIVE | INACTIVE
   followUpDate DateTime?
   notes        String?
   createdAt    DateTime            @default(now())
@@ -127,10 +89,10 @@ model InventoryMovement {
   id            String        @id @default(uuid())
   productId     String
   product       Product       @relation(fields: [productId], references: [id])
-  type          MovementType
+  type          String        // IN | OUT
   quantity      Int
   reason        String
-  referenceType ReferenceType @default(MANUAL_ADJUSTMENT)
+  referenceType String        @default("MANUAL_ADJUSTMENT") // MANUAL_ADJUSTMENT | CHALLAN_CONFIRMATION | CHALLAN_CANCELLATION | RESTOCK | RETURN
   referenceId   String?
   createdById   String
   createdBy     User          @relation(fields: [createdById], references: [id])
@@ -146,10 +108,10 @@ model Challan {
   challanNumber String        @unique
   customerId    String
   customer      Customer      @relation(fields: [customerId], references: [id])
-  status        ChallanStatus @default(DRAFT)
+  status        String        @default("DRAFT") // DRAFT | CONFIRMED | CANCELLED
   totalQuantity Int           @default(0)
   subTotal      Float         @default(0)
-  taxRate       Float         @default(18.0) // 18% GST standard
+  taxRate       Float         @default(18.0)
   taxAmount     Float         @default(0)
   grandTotal    Float         @default(0)
   notes         String?
