@@ -11,7 +11,7 @@ export class PdfService {
 
       doc.on('data', (buffer) => buffers.push(buffer));
       doc.on('end', () => resolve(Buffer.concat(buffers)));
-      doc.on('error', (err) => reject(err));
+      doc.on('error', (err: any) => reject(err));
 
       // Header Banner
       doc.rect(40, 40, 515, 60).fill('#1e1b4b');
