@@ -250,3 +250,13 @@ Run backend and frontend typechecks:
 npm run lint
 ```
 Both backend (`server`) and frontend (`client`) compile with 0 TypeScript errors.
+
+---
+
+## 12. Author & Submission
+
+- **Author**: Ameet Shankargouda Munavalli
+- **GitHub Profile**: [@ameet-s-m](https://github.com/ameet-s-m)
+- **Repository**: [https://github.com/ameet-s-m/flow-erp](https://github.com/ameet-s-m/flow-erp)
+- **Case Study**: Mini ERP + CRM Operations Portal
+
